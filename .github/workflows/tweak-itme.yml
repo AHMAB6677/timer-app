@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  dylib:
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
@@ -23,7 +23,28 @@ jobs:
           # ad-hoc sign so it can be loaded by tweak injection
           codesign -f -s - build/ItMe.dylib
 
-      - name: Package deb (rootless layout, ar/tar/gzip)
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: itme-dylib
+          path: build/ItMe.dylib
+          if-no-files-found: error
+
+  deb:
+    runs-on: ubuntu-latest
+    needs: dylib
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch dylib
+        uses: actions/download-artifact@v4
+        with:
+          name: itme-dylib
+          path: build/
+
+      - name: Package deb (rootless layout, GNU ar)
         run: |
           set -e
           STAGE=build/deb
@@ -33,14 +54,10 @@ jobs:
           chmod 0755 "$STAGE/DEBIAN"
           cp build/ItMe.dylib "$STAGE/usr/lib/TweakInject/ItMe.dylib"
           cp tweak/ItMe.plist "$STAGE/usr/lib/TweakInject/ItMe.plist"
-          cd "$STAGE"
-          tar -czf ../control.tar.gz DEBIAN
-          tar -czf ../data.tar.gz ./usr
-          cd ..
-          printf '2.0\n' > debian-binary
-          ar rcs com.mobai.itme_1.0.0_iphoneos-arm64.deb debian-binary control.tar.gz data.tar.gz
-          rm -f debian-binary control.tar.gz data.tar.gz
-          cd ..
+          (cd "$STAGE" && tar -czf ../control.tar.gz DEBIAN)
+          (cd "$STAGE" && tar -czf ../data.tar.gz ./usr)
+          printf '2.0\n' > build/debian-binary
+          (cd build && ar rcs com.mobai.itme_1.0.0_iphoneos-arm64.deb debian-binary control.tar.gz data.tar.gz)
           echo "deb: $(ls -la build/*.deb)"
 
       - name: Upload artifacts
