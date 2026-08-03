@@ -38,8 +38,9 @@ jobs:
           tar -czf ../data.tar.gz ./usr
           cd ..
           printf '2.0\n' > debian-binary
-          ar rcs build/com.mobai.itme_1.0.0_iphoneos-arm64.deb debian-binary control.tar.gz data.tar.gz
+          ar rcs com.mobai.itme_1.0.0_iphoneos-arm64.deb debian-binary control.tar.gz data.tar.gz
           rm -f debian-binary control.tar.gz data.tar.gz
+          cd ..
           echo "deb: $(ls -la build/*.deb)"
 
       - name: Upload artifacts
