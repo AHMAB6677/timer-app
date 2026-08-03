@@ -18,7 +18,7 @@ jobs:
           xcrun -sdk iphoneos clang -arch arm64 -dynamiclib -fobjc-arc \
             -miphoneos-version-min=15.0 -isysroot "$SDK" \
             tweak/ItMe.m -o build/ItMe.dylib \
-            -framework UIKit -framework Foundation
+            -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore
           echo "Built: $(file build/ItMe.dylib)"
           # ad-hoc sign so it can be loaded by tweak injection
           codesign -f -s - build/ItMe.dylib
