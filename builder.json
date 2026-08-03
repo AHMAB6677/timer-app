@@ -1,0 +1,14 @@
+{
+  "project": "TimerApp",
+  "platform": "ios",
+  "github": {
+    "owner": "AHMAB6677",
+    "repo": "timer-app"
+  },
+  "ios": {
+    "path": ".",
+    "scheme": "TimerApp",
+    "signing": false,
+    "configuration": "Debug"
+  }
+}

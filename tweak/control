@@ -1,0 +1,9 @@
+Package: com.mobai.itme
+Name: It's Me
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Shows a friendly "What's up? It's me" floating panel in apps (close/minimize/drag)
+Maintainer: TimerApp Builder
+Author: TimerApp Builder
+Section: Tweaks
+Depends: ellekit
